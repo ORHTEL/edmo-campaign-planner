@@ -49,3 +49,15 @@ SQLite stores one plans row per workspace. Its JSON holds a revision, workflow s
 ## AI assistance
 
 OpenAI Codex interpreted the brief, drafted the implementation and documentation, wrote tests and ran the API suite and Chromium walkthrough. The app itself uses deterministic templates and sends no event data to an AI provider.
+
+## Optional browser test
+
+With the server running, open a second terminal in the same environment and run the following commands. Playwright is a development-only dependency.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python walkthrough.py
+```
+
+The test uses new browser sessions at 1280px and 390px. It checks the forecast after channel changes, fixes a failed copy check, restores email consent, cancels and confirms a simulated launch, reloads the result and verifies advisor access is denied. Set DEMO_URL to run it against a deployed instance.
