@@ -109,3 +109,23 @@ class CampaignTest(unittest.TestCase):
             all(x["user"] and x["time"] and x["action"] for x in saved["log"])
         )
         self.post("launch", 422, confirm=True)
+
+    def test_channel_copy(self):
+        self.draft()
+        assets = self.state["assets"]
+        self.assertEqual(len({a["body"] for a in assets}), len(assets))
+        for asset in assets:
+            self.assertFalse(asset["errors"])
+            self.assertIn("Feb 1, 2030 at 12:00 PM ET", asset["body"])
+
+    def test_long_names_still_fit(self):
+        self.post(
+            "brief",
+            **{**BRIEF, "program": "P" * 120, "event": "E" * 120, "title": "T" * 120}
+        )
+        self.draft()
+        for i in range(len(self.state["assets"])):
+            for variant in range(3):
+                with self.subTest(asset=i, variant=variant):
+                    self.assertFalse(self.state["assets"][i]["errors"])
+                    self.post("regenerate", index=i)

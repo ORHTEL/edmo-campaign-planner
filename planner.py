@@ -10,30 +10,30 @@ CHANNELS = [
         "Google Search",
         32,
         35,
-        "People searching for {program}",
-        "Reach students actively comparing programs.",
+        "Searches for “{program}”",
+        "Show the event when students compare programs.",
     ),
-    ("Meta", 20, 30, "{audience}", "Introduce the event in social feeds."),
+    ("Meta", 20, 30, "{audience}", "Promote the event on Facebook and Instagram."),
     (
         "LinkedIn",
         50,
         20,
-        "Professionals interested in {program}",
-        "Reach working learners by career interest.",
+        "Professionals exploring {program} programs",
+        "Use job titles to reach people in relevant roles.",
     ),
     (
         "Retargeting",
         16,
         10,
         "Recent {program} page visitors",
-        "Remind visitors who left before registering.",
+        "Follow up with visitors who haven’t registered.",
     ),
     (
         "Email",
         5,
         5,
-        "Opted-in contacts among {audience}",
-        "Invite existing inquiries at low delivery cost.",
+        "{program} mailing list",
+        "Invite students who opted in to email updates.",
     ),
 ]
 LIMITS = {
@@ -103,7 +103,7 @@ def allocate(rows, edits):
         amount, selected = edit.get("amount"), edit.get("selected")
         require(
             type(amount) is int and 0 <= amount <= 10000000 and type(selected) is bool,
-            "Use whole, nonnegative budgets.",
+            "Enter a whole dollar amount of zero or more.",
         )
         row.update(amount=amount, selected=selected)
 
@@ -116,7 +116,9 @@ def check(asset):
             errors.append(f"{field.title()} must contain 1–{limit} characters.")
         normalized = unicodedata.normalize("NFKC", value).lower()
         if CLAIM.search(re.sub(r"[^\w%]+", " ", normalized)):
-            errors.append(f"Remove the promise of admission or results in the {field}.")
+            errors.append(
+                f"Remove the promise of admission or a specific outcome from the {field}."
+            )
     if asset["name"] == FORM and asset["consent"] is not True:
         errors.append("Include the email consent checkbox.")
     return errors
@@ -128,43 +130,84 @@ class Generator(Protocol):
 
 class Templates:
     def generate(self, name, b, version):
-        date = datetime.fromisoformat(b["date"]).strftime("%b %d, %Y at %I:%M %p ET")
-        program, event = b["program"], b["event"].lower()
-        title = b["title"]
-        hooks = {
-            "Google Search": ("Explore", "Discover", "Study"),
-            "Meta": ("Curious about", "Get to know", "Explore"),
-            "LinkedIn": ("Make time for", "Explore", "Learn about"),
-            "Retargeting": ("Still considering", "Revisit", "Explore"),
-            "Email": ("Invitation to", "Join us for", "Coming up"),
-            "Landing page": ("Explore", "Discover", "Inside"),
-            FORM: ("Register for", "Sign up for", "Attend"),
-        }
-        headline = hooks[name][version % 3] + " " + program
-        if len(headline) > LIMITS[name][0]:
-            headline = ["Join our event", "Meet the team", "Program overview"][
-                version % 3
+        start = datetime.fromisoformat(b["date"])
+        date = f"{start:%b} {start.day}, {start.year} at {start.hour % 12 or 12}:{start:%M %p} ET"
+        program, event, title = b["program"], b["event"], b["title"]
+        variant = version % 3
+        cta = ["Register now.", "Reserve a spot.", "Sign up."][variant]
+        question = [
+            "How do classes fit around work?",
+            "What does the application involve?",
+            "Which courses would you take first?",
+        ][variant]
+        if name == "Google Search":
+            headline = [f"{program} {event}", title, f"{program} admissions"][variant]
+            body = f"Meet the admissions team on {date}. {cta}"
+        elif name == "Meta":
+            headline = [
+                title,
+                f"Join our {event.lower()}",
+                f"Study options for {program}",
+            ][variant]
+            body = f"{question} Ask the {program} team on {date}. {cta}"
+        elif name == "LinkedIn":
+            headline = [
+                f"{program} for working professionals",
+                title,
+                f"{program} admissions",
+            ][variant]
+            if "work" not in b["audience"].lower() and variant == 0:
+                headline = f"{program} at Connected University"
+            body = f"Compare course schedules and ask what to prepare before you apply. Join our {event.lower()} on {date}. {cta}"
+        elif name == "Retargeting":
+            headline = [
+                f"Still weighing your options?",
+                title,
+                f"Questions about {program}?",
+            ][variant]
+            body = f"Join the {program} team on {date}. {cta}"
+        elif name == "Email":
+            headline = [
+                f"Invitation to {title}",
+                f"{title} on {start:%b} {start.day}",
+                f"Your {program} questions",
+            ][variant]
+            body = (
+                f"Hello,\n\nWe're hosting {title} on {date}. "
+                f"Our admissions team will cover course schedules and how to apply.\n\n"
+                f"{question} Bring your questions to the {event.lower()}. {cta}\n\n"
+                "Admissions team\nConnected University"
+            )
+        elif name == "Landing page":
+            headline = [title, f"Meet the {program} team", f"{program} admissions"][
+                variant
             ]
-        cta = ["Register now.", "Sign up today.", "Save a seat."][version % 3]
-        body = f"{title} · {date}. {cta}"
-        if name == "Landing page":
             body = (
-                f'{title} • {date}\n\nJoin Connected University for a {event} for {b["audience"]}. '
-                f"Explore {program}, review application steps and bring your questions. {cta}"
+                f"{event} on {date}\n\n{question} "
+                f"Join the {program} team to review course schedules, application steps and deadlines. "
+                f"There will be time for questions.\n\nWho should attend? {b['audience']}.\n\n{cta}"
             )
-        if name == FORM:
-            body = (
-                f"{title} • {date}. "
-                + [
-                    "Enter your details below.",
-                    "Use your preferred email.",
-                    "Complete both fields.",
-                ][version % 3]
-            )
-        if name == "Email":
-            body = f"Hello,\n\nJoin Connected University for our {event}, {body}\n\nAdmissions team"
-        if len(body) > LIMITS[name][1]:
-            body = f"Connected University • {date}. {cta}"
+        else:
+            headline = [
+                f"Register for {title}",
+                f"Attend {title}",
+                f"Sign up for {title}",
+            ][variant]
+            prompt = [
+                "Enter your name and email below.",
+                "Use your preferred email address.",
+                "Complete both fields to register.",
+            ][variant]
+            body = f"{date}\n{prompt}"
+
+        # Keep the date and a clear next step even when a long event name won't fit.
+        max_title, max_body = LIMITS[name]
+        if len(headline) > max_title:
+            headline = ["Meet admissions", "Talk with our team", "Admissions event"][
+                variant
+            ]
+        if len(body) > max_body:
+            body = f"Join Connected University on {date}. {cta}"
         return dict(
             name=name,
             headline=headline,

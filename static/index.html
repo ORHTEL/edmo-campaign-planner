@@ -1,20 +1,66 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  />
-  <title>EDMO 360 · Connected University</title>
-  <link rel="stylesheet" href="/static/style.css" />
-  <header>
-    <nav>
-      <b>◒ EDMO 360</b><span>Connected University</span
-      ><select id="role" aria-label="Demo identity">
-        <option value="marketing">Marketing · Demo</option>
-        <option value="advisor">Admissions advisor · Demo</option>
-      </select>
-    </nav>
-  </header>
-  <main id="app">Opening workspace…</main>
-  <script src="/static/app.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campaign planner | Connected University</title>
+    <link
+      rel="preload"
+      href="/static/fonts/public-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Workspace">
+        <div class="brand">EDMO <span>360</span></div>
+        <span class="university">Connected University</span>
+        <button
+          id="history"
+          hidden
+          aria-label="Activity log"
+          title="Activity log"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5v5h5M3.3 10a9 9 0 1 1 2 8M12 7v5l3 2" />
+          </svg>
+          <span>Activity log</span>
+        </button>
+        <label class="account">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="7.5" r="4" />
+            <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+          </svg>
+          <select id="role" aria-label="Switch demo role" disabled>
+            <option value="marketing">Marketing</option>
+            <option value="advisor">Admissions advisor</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </label>
+      </nav>
+    </header>
+    <main id="app">Loading campaign…</main>
+    <dialog id="modal" aria-labelledby="dialog-title">
+      <div class="row">
+        <h2 id="dialog-title"></h2>
+        <button type="button" class="plain" id="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+      <div class="actions" id="dialog-actions">
+        <button id="cancel">Cancel</button>
+        <button class="primary" id="confirm"></button>
+      </div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
 </html>
