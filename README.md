@@ -1,5 +1,9 @@
 # EDMO 360 | Connected University
 
+[Open the live demo](https://edmo-campaign-planner-szfb.onrender.com) · [Review walkthrough](#a-90-second-review) · [Automated checks](https://github.com/ORHTEL/edmo-campaign-planner/actions/workflows/tests.yml)
+
+The free demo can take about a minute to wake up. Start with the prefilled Online MBA webinar and select **Recommend channels**. Each browser gets a separate workspace.
+
 A single-event admissions planner. Marketing chooses a channel mix, reviews every asset and explicitly confirms a simulated launch. All example data is fictional. No ad account or model key is needed.
 
 ![Five channels and a live registration forecast](mix.png)
